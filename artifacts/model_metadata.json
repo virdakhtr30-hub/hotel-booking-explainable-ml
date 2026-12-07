@@ -1,0 +1,57 @@
+{
+    "selected_model": "XGBoost",
+    "model_artifact": "xgboost_pipeline.joblib",
+    "selection_metric": "Mean validation ROC-AUC",
+    "validation_roc_auc": 0.877584810995585,
+    "test_roc_auc": 0.8832313708576349,
+    "target": "is_canceled",
+    "positive_class": 1,
+    "class_labels": {
+        "0": "Not Cancelled",
+        "1": "Cancelled"
+    },
+    "features": [
+        "lead_time",
+        "arrival_date_day_of_month",
+        "stays_in_weekend_nights",
+        "stays_in_week_nights",
+        "adults",
+        "children",
+        "babies",
+        "is_repeated_guest",
+        "previous_cancellations",
+        "previous_bookings_not_canceled",
+        "hotel",
+        "arrival_date_month",
+        "meal",
+        "country",
+        "market_segment",
+        "distribution_channel",
+        "reserved_room_type"
+    ],
+    "numerical_features": [
+        "lead_time",
+        "arrival_date_day_of_month",
+        "stays_in_weekend_nights",
+        "stays_in_week_nights",
+        "adults",
+        "children",
+        "babies",
+        "is_repeated_guest",
+        "previous_cancellations",
+        "previous_bookings_not_canceled"
+    ],
+    "categorical_features": [
+        "hotel",
+        "arrival_date_month",
+        "meal",
+        "country",
+        "market_segment",
+        "distribution_channel",
+        "reserved_room_type"
+    ],
+    "number_of_features": 17,
+    "development_observations": 95809,
+    "test_observations": 23401,
+    "random_state": 42
+}

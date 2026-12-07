@@ -1,0 +1,35 @@
+# Datasets
+data/
+
+# Unnecessary deployment artifacts
+artifacts/logistic_regression_pipeline.joblib
+artifacts/random_forest_pipeline.joblib
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Python temporary files
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+credentials.json
+
+# GitHub synchronization notebook
+GitHub_Sync.ipynb
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary logs
+*.log
