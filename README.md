@@ -147,3 +147,21 @@ instructions will be added during deployment preparation.
 - [ ] Final documentation
 
 This project is currently under development.
+
+## Prepared Datasets
+
+- `data/processed/development_final.csv`: 95,809 observations
+- `data/processed/test_final.csv`: 23,401 observations
+
+Both datasets contain 17 selected features and the target.
+Fitted preprocessing is included in the saved model pipeline.
+
+Dataset source:
+https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
+
+Original authors: Nuno Antonio, Ana de Almeida and Luis Nunes.
+Paper: https://doi.org/10.1016/j.dib.2018.11.126
+
+License: https://creativecommons.org/licenses/by/4.0/
+
+Modifications: dataset splitting, cleaning and feature selection.

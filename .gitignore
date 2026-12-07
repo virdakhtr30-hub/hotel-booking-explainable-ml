@@ -1,5 +1,6 @@
 # Datasets
-data/
+data/*
+!data/processed/
 
 # Unnecessary deployment artifacts
 artifacts/logistic_regression_pipeline.joblib
