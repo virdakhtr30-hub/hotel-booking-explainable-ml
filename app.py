@@ -855,12 +855,20 @@ def display_explanations(result):
             "Why is this booking likely to go ahead?"
         )
 
-    st.info(
-        "Detailed reasons for this prediction "
-        "will be available soon."
-    )
+        from lime_explainer import explain_with_lime, lime_figure
 
-    # LIME and SHAP integration will be added here.
+    with st.spinner("Explaining the prediction with LIME..."):
+        lime_result = explain_with_lime(result["input_df"])
+
+    st.subheader("LIME explanation")
+    st.pyplot(lime_figure(lime_result))
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Model prediction f(x)", f"{lime_result['black_box_probability']:.3f}")
+    c2.metric("LIME surrogate g(x)", f"{lime_result['surrogate_probability']:.3f}")
+    c3.metric("Local fidelity R²", f"{lime_result['local_weighted_r2']:.2f}",
+              help=f"Fidelity is {lime_result['fidelity_band']} "
+                   "(course guide: >0.9 excellent, 0.7–0.9 good, 0.5–0.7 moderate, ≤0.5 poor).")
 
 
 
