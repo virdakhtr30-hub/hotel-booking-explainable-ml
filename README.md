@@ -165,3 +165,51 @@ Paper: https://doi.org/10.1016/j.dib.2018.11.126
 License: https://creativecommons.org/licenses/by/4.0/
 
 Modifications: dataset splitting, cleaning and feature selection.
+
+
+## Application Deployment and Model Portability
+
+### Deployment Artifacts
+
+The application uses the previously trained XGBoost model without retraining.
+
+| Artifact | Purpose |
+|---|---|
+| `artifacts/xgboost_pipeline.joblib` | Original fitted pipeline retained for model development and explainability experiments in Google Colab. |
+| `artifacts/preprocessor.joblib` | Fitted preprocessing component used by the application. |
+| `artifacts/xgboost_model.ubj` | Trained XGBoost model saved in its native UBJSON format. |
+| `artifacts/model_metadata.json` | Model information, feature definitions, evaluation results and deployment artifact locations. |
+| `requirements.txt` | Versioned Python dependencies required by the application. |
+
+### Model Portability Issue and Resolution
+
+The original Joblib pipeline loaded successfully in Google Colab but failed to load in the local Windows environment with an `XGBoostError: input stream corrupted` error.
+
+Identical SHA256 hashes confirmed that the original artifact had not been corrupted during transfer. The reported XGBoost versions were also identical.
+
+To resolve the issue, the fitted preprocessor was saved separately using Joblib, and the trained XGBoost model was exported using XGBoost's native UBJSON format. Both components are loaded and reconstructed into a scikit-learn prediction pipeline at application startup.
+
+No model retraining was performed.
+
+### Verification Results
+
+- Test observations: 23,401
+- Original test ROC-AUC: 0.8832313708576349
+- Reconstructed pipeline ROC-AUC in Colab: 0.8832313708576349
+- Maximum probability difference in Colab: 0.0
+- Local Windows test ROC-AUC: 0.8832313708576349
+- First five Windows cancellation probabilities matched the Colab results within numerical tolerance.
+
+### Local Development Environment
+
+The application is being developed using Python 3.13 and Streamlit.
+
+Create an isolated Python environment and install the required dependencies:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Application development and explainability integration are currently in progress.

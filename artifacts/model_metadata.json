@@ -53,5 +53,13 @@
     "number_of_features": 17,
     "development_observations": 95809,
     "test_observations": 23401,
-    "random_state": 42
+    "random_state": 42,
+    "deployment_artifacts": {
+        "preprocessor": "preprocessor.joblib",
+        "model": "xgboost_model.ubj",
+        "preprocessor_format": "joblib",
+        "model_format": "ubjson",
+        "loading_strategy": "reconstruct_sklearn_pipeline",
+        "retraining_required": false
+    }
 }
