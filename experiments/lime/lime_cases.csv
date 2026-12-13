@@ -1,0 +1,4 @@
+,original_row_index,true_label,black_box_probability,surrogate_probability,local_weighted_r2,lime_top3,shap_top3,top3_agreement,directional_agreement
+case1_best_agreement,76216,1,0.9984899759292603,0.9493740196013066,0.5285743843942152,"previous_cancellations, country, previous_bookings_not_canceled","previous_cancellations, country, arrival_date_month",0.6666666666666666,1.0
+case2_low_fidelity,117435,0,0.1683294177055359,0.1234056479439635,0.26354179170510894,"previous_cancellations, previous_bookings_not_canceled, country","country, lead_time, arrival_date_month",0.3333333333333333,1.0
+case3_disagreement,85480,0,0.14530250430107117,0.17107279844894285,0.2690602684132698,"previous_cancellations, previous_bookings_not_canceled, is_repeated_guest","country, market_segment, lead_time",0.0,
