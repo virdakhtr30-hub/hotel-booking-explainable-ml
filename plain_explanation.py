@@ -171,14 +171,12 @@ def _reason_rows(items, kind, scale):
 
 
 def staff_view_html(story):
-    """Three framed cards: risk compared with a typical booking, the main reasons,
-    and how reliable the explanation is. Plain language only."""
+    """Framed cards: risk compared with a typical booking and the main reasons.
+    Plain language only."""
     typical, this = story["typical"], story["this"]
     this_color = "#B56D24" if this > typical else "#246B70"
     pts = [abs(p) for _, p in story["raising"] + story["lowering"]] or [1]
     scale = max(pts)
-    badge = {"High": ("#E3F4E1", "#2E6B2A"), "Moderate": ("#FFF4DE", "#8A5A00"),
-             "Low": ("#FDE8E8", "#9B2C2C")}[story["level"]]
     return _CSS + f"""
 <div class="xp-card">
   <div class="xp-eyebrow">THIS BOOKING COMPARED WITH A TYPICAL BOOKING</div>
@@ -196,11 +194,6 @@ def staff_view_html(story):
   <div class="xp-col"><div class="xp-col-title xp-down">▼ Details lowering the risk</div>
     {_reason_rows(story["lowering"], "down", scale)}</div>
 </div>
-<div class="xp-card">
-  <div class="xp-eyebrow">HOW RELIABLE IS THIS EXPLANATION?</div>
-  <span class="xp-badge" style="background:{badge[0]};color:{badge[1]}">{story["level"]}</span>
-  <span style="font-size:14px">{escape(story["level_text"])}</span>
-  <div class="xp-text">"Points" are percentage points of cancellation risk. The reasons show what
-  the prediction model relies on, not what causes guests to cancel.</div>
-</div>
+<div class="xp-text" style="margin:0 4px 16px">"Points" are percentage points of cancellation
+risk. The reasons show what the prediction model relies on, not what causes guests to cancel.</div>
 """
