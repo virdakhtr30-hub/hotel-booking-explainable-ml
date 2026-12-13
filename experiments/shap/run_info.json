@@ -1,0 +1,23 @@
+{
+  "load_mode": "original joblib file with in-memory Windows compatibility load",
+  "method": "shap.PermutationExplainer",
+  "output_scale": "P(is_canceled=1)",
+  "python": "3.12.16",
+  "versions": {
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "shap": "0.54.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2"
+  },
+  "seed": 42,
+  "background_size": 20,
+  "permutation_cycles": 10,
+  "max_evals": 350,
+  "additivity_tolerance": 1e-06,
+  "model_sha256": "ad8e29089807c887764a32b2dc3ef87c97182f68ed31752c7fdb58095457a256",
+  "test_csv_sha256": "9345c92536c7784b7a33d9c66d42d265559969e3fd0a4c07e0dbf5e2f16a3004",
+  "development_csv_sha256": "d2e2a6d6caaca6bc4df48dbfe9aeb125ded3663f3051f5aaeafdcf2e6d4fa2be"
+}

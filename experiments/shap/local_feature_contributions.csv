@@ -1,0 +1,18 @@
+feature,value,shap_value,absolute_shap,percentage_points,direction
+country,GBR,-0.30684453279924734,0.30684453279924734,-30.684453279924735,lowers cancellation probability
+market_segment,Direct,-0.03157795527804409,0.03157795527804409,-3.157795527804409,lowers cancellation probability
+lead_time,35,-0.031045615836046637,0.031045615836046637,-3.1045615836046636,lowers cancellation probability
+stays_in_week_nights,5,0.030465645257694022,0.030465645257694022,3.0465645257694023,raises cancellation probability
+previous_cancellations,0,-0.02767734144387456,0.02767734144387456,-2.767734144387456,lowers cancellation probability
+arrival_date_month,March,0.024522634593934833,0.024522634593934833,2.4522634593934836,raises cancellation probability
+hotel,City Hotel,0.020549399878170036,0.020549399878170036,2.054939987817004,raises cancellation probability
+adults,2,0.01021089253432971,0.01021089253432971,1.021089253432971,raises cancellation probability
+arrival_date_day_of_month,9,-0.0036471608318000407,0.0036471608318000407,-0.3647160831800041,lowers cancellation probability
+stays_in_weekend_nights,2,0.0033507417676446557,0.0033507417676446557,0.33507417676446555,raises cancellation probability
+distribution_channel,Direct,-0.0018308539297625774,0.0018308539297625774,-0.18308539297625773,lowers cancellation probability
+reserved_room_type,A,-0.0017425261748333705,0.0017425261748333705,-0.17425261748333706,lowers cancellation probability
+meal,BB,0.001228320943967752,0.001228320943967752,0.1228320943967752,raises cancellation probability
+children,0.0,7.545663975178547e-05,7.545663975178547e-05,0.0075456639751785475,raises cancellation probability
+babies,0,0.0,0.0,0.0,neutral
+is_repeated_guest,0,0.0,0.0,0.0,neutral
+previous_bookings_not_canceled,0,0.0,0.0,0.0,neutral
