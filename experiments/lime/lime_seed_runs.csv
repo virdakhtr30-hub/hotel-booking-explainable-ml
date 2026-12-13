@@ -1,0 +1,6 @@
+seed,local_weighted_r2,surrogate_probability,top3
+0,0.5123653954476994,0.9095654624813594,"previous_cancellations, country, previous_bookings_not_canceled"
+1,0.5274895477285981,0.9045618261744321,"previous_cancellations, country, previous_bookings_not_canceled"
+2,0.5292711519153778,0.9257779798221131,"previous_cancellations, country, previous_bookings_not_canceled"
+3,0.508953742773629,0.9343562225818356,"previous_cancellations, country, previous_bookings_not_canceled"
+4,0.5065728286365375,0.9131961004773754,"previous_cancellations, country, previous_bookings_not_canceled"
