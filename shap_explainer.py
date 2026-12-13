@@ -19,6 +19,7 @@ CODEBOOK_PATH = BASE_DIR / "experiments" / "shap" / "category_codebook.json"
 SEED = 42
 N_PERMUTATIONS = 10
 POSITIVE = 1  # class 1 = Cancelled
+ADDITIVITY_TOL = 1e-6
 EXPLAINER_PATH = BASE_DIR / "artifacts" / "shap_explainer.pkl"
 
 
@@ -81,6 +82,8 @@ def load_explainer():
 def explain_with_shap(input_df):
     """SHAP explanation of P(cancel) for ONE booking, using the SAVED explainer."""
     pipeline, features, cat_cols, codebook, background = _resources()
+    if len(input_df) != 1:
+        raise ValueError("SHAP requires exactly one booking.")
     explainer = load_explainer()
     # PermutationExplainer draws random feature orders: reset the seed for every booking
     np.random.seed(SEED)
@@ -91,20 +94,32 @@ def explain_with_shap(input_df):
     baseline = float(np.ravel(res.base_values)[0])
     f_x = float(pipeline.predict_proba(input_df[features])[0, POSITIVE])
     reconstructed = baseline + float(values.sum())
+    error = abs(f_x - reconstructed)
     return {
         "values": values,                              # one SHAP value per original feature
         "expected_value": baseline,                    # average P(cancel) over the background
         "reconstructed_probability": reconstructed,    # baseline + sum of SHAP values
         "model_probability": f_x,                      # f(x) from the model
-        "absolute_reconstruction_error": abs(f_x - reconstructed),
+        "absolute_reconstruction_error": error,
         "output_scale": "probability of cancellation (class 1)",
-        "top3": list(values.abs().sort_values(ascending=False).index[:3]),
+        "top3": list(values.abs().sort_values(ascending=False, kind="stable").index[:3]),
+        # same values under the names used in the integration branch
+        "baseline": baseline,
+        "black_box_probability": f_x,
+        "reconstruction_error": error,
+        "additivity_passed": error <= ADDITIVITY_TOL,
+        "feature_values": input_df.iloc[0][features].to_dict(),
     }
 
 
-def shap_figure(shap_result, input_df, max_display=10):
-    """SHAP waterfall: from the baseline to this booking's predicted probability."""
-    row = input_df.iloc[0][shap_result["values"].index]
+def shap_figure(shap_result, input_df=None, max_display=10, top_n=None):
+    """SHAP waterfall: from the baseline to this booking's predicted probability.
+    Works as shap_figure(result, input_df) or shap_figure(result, top_n=10)."""
+    if top_n is not None:
+        max_display = top_n
+    feats = shap_result["values"].index
+    row = (input_df.iloc[0][feats] if input_df is not None
+           else pd.Series(shap_result["feature_values"])[feats])
     shown = np.array([str(int(v)) if isinstance(v, (int, float, np.integer, np.floating))
                       and float(v).is_integer() else str(v) for v in row], dtype=object)
     expl = shap.Explanation(values=shap_result["values"].to_numpy(),
