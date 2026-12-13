@@ -6,3 +6,6 @@ xgboost==3.4.1
 joblib==1.6.0
 streamlit==1.68.0
 pycountry==26.2.16
+lime==0.2.0.1
+shap==0.54.1
+matplotlib==3.11.2
