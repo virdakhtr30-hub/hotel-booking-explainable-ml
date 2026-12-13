@@ -133,17 +133,17 @@ def shap_figure(shap_result, input_df=None, max_display=10, top_n=None):
     return fig
 
 
-def compare_lime_shap(lime_result, shap_result, k=3):
-    """Top-3 agreement (shared/3) and directional agreement on the shared features."""
-    lw, sv = lime_result["weights"], shap_result["values"]
-    top_l = list(lw.abs().sort_values(ascending=False).index[:k])
-    top_s = list(sv.abs().sort_values(ascending=False).index[:k])
-    shared = [f for f in top_l if f in top_s]
-    same = [bool(np.sign(lw[f]) == np.sign(sv[f])) for f in shared]
-    return {
-        "lime_top3": top_l,
-        "shap_top3": top_s,
-        "shared": shared,
-        "top3_agreement": len(shared) / k,
-        "directional_agreement": (sum(same) / len(same)) if shared else None,
-    }
+# def compare_lime_shap(lime_result, shap_result, k=3):
+#     """Top-3 agreement (shared/3) and directional agreement on the shared features."""
+#     lw, sv = lime_result["weights"], shap_result["values"]
+#     top_l = list(lw.abs().sort_values(ascending=False).index[:k])
+#     top_s = list(sv.abs().sort_values(ascending=False).index[:k])
+#     shared = [f for f in top_l if f in top_s]
+#     same = [bool(np.sign(lw[f]) == np.sign(sv[f])) for f in shared]
+#     return {
+#         "lime_top3": top_l,
+#         "shap_top3": top_s,
+#         "shared": shared,
+#         "top3_agreement": len(shared) / k,
+#         "directional_agreement": (sum(same) / len(same)) if shared else None,
+#     }

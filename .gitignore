@@ -34,3 +34,12 @@ Thumbs.db
 
 # Temporary logs
 *.log
+
+# Generated integration test output
+/test_shap_waterfall.png
+
+# Local IDE settings
+.vscode/
+
+# Generated integration test output
+/test_shap_waterfall.png

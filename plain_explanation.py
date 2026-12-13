@@ -80,11 +80,14 @@ def build_story(shap_result, agreement, input_df, n=3, min_points=0.5):
         compare = "well above" if diff >= 25 else "above"
     headline = (f"This booking has a **{this:.0f}%** chance of being cancelled — "
                 f"{compare} a typical booking (**{typical:.0f}%**).")
-    summary = (f"A typical booking has about a {typical:.0f}% chance of being cancelled. "
-               f"The details of this booking move that to {this:.0f}%. "
-               "Below are the details that moved it the most.")
+    summary = (
+        f"The average predicted cancellation risk across our reference "
+        f"bookings is {typical:.0f}%. "
+        f"For this booking, the estimated risk is {this:.0f}%. "
+        "Below are the details that contribute most to this prediction."
+    )
 
-    shared = len(agreement["shared"])
+    shared = len(agreement["shared_features"])
     if shared >= 2 and agreement["directional_agreement"] == 1:
         level, level_text = "High", ("Two different explanation methods point to the same "
                                      "main reasons.")

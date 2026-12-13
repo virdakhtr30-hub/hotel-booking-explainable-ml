@@ -826,11 +826,11 @@ def display_prediction(result):
 
     st.write(interpretation)
 
-    st.caption(
-        "This is an estimate, not a guarantee of what "
-        "will happen. Cancellation includes bookings "
-        "where the guest cancels or does not show up."
-    )
+    # st.caption(
+    #     "This is an estimate, not a guarantee of what "
+    #     "will happen. Cancellation includes bookings "
+    #     "where the guest cancels or does not show up."
+    # )
 
 
 
@@ -842,7 +842,8 @@ def display_prediction(result):
 def display_explanations(result):
 
     from lime_explainer import explain_with_lime, lime_figure
-    from shap_explainer import explain_with_shap, shap_figure, compare_lime_shap
+    from shap_explainer import explain_with_shap, shap_figure
+    from explanation_comparison import compare_explanations
     from plain_explanation import build_story, staff_view_html
 
     st.divider()
@@ -855,7 +856,7 @@ def display_explanations(result):
     with st.spinner("Working out the main reasons..."):
         lime_result = explain_with_lime(result["input_df"])
         shap_result = explain_with_shap(result["input_df"])
-        agreement = compare_lime_shap(lime_result, shap_result)
+        agreement = compare_explanations(lime_result, shap_result)
         story = build_story(shap_result, agreement, result["input_df"])
 
     # ================= PART 1: FOR HOTEL STAFF =================
@@ -893,16 +894,28 @@ def display_explanations(result):
 
     with st.expander("Do LIME and SHAP agree?"):
         a1, a2 = st.columns(2)
-        a1.metric("Top-3 feature agreement", f"{agreement['top3_agreement']:.2f}",
-                  help="Features in both top-3 lists ÷ 3")
-        a2.metric("Directional agreement",
-                  "not defined (no shared feature)" if agreement["directional_agreement"] is None
-                  else f"{agreement['directional_agreement']:.2f}",
-                  help="Share of shared top-3 features pushing in the same direction")
+        a1.metric(
+            "Top-3 feature agreement",
+            f"{agreement['top3_agreement']:.2%}",
+            help="Features in both top-3 lists ÷ 3"
+        )
+        a2.metric(
+            "Directional agreement",
+            "N/A" if agreement["directional_agreement"] is None
+            else f"{agreement['directional_agreement']:.2%}",
+            help="Agreement in direction among shared features with non-zero contributions"
+        )
+
+        if agreement["directional_agreement"] is None:
+            st.caption("Directional agreement is undefined when there are no shared features with comparable directions.")
         st.table(pd.DataFrame({"LIME top-3": agreement["lime_top3"],
                                "SHAP top-3": agreement["shap_top3"]}, index=[1, 2, 3]))
-        st.caption("LIME asks “what if this detail were different?”, SHAP asks “how does this "
-                   "booking differ from a typical one?”, so they can rank details differently.")
+        st.caption(
+            "LIME approximates the model's behaviour around this booking, "
+            "while SHAP explains how individual booking details contribute "
+            "to the prediction relative to a reference baseline. "
+            "The two methods may therefore identify different important features."
+        )
 
 # ==================================================
 # 10. DISPLAY SAVED SESSION RESULT
