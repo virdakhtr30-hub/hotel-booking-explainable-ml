@@ -1,6 +1,7 @@
 
 import streamlit as st
 import pycountry
+import pandas as pd
 
 from hotel_predict import (
     load_prediction_resources,
@@ -841,28 +842,89 @@ def display_prediction(result):
 
 def display_explanations(result):
 
+    from lime_explainer import explain_with_lime, lime_figure
+    from shap_explainer import explain_with_shap, shap_figure, compare_lime_shap
+    from plain_explanation import build_story, story_chart
+
     st.divider()
 
     if result["predicted_class"] == 1:
-
-        st.header(
-            "Why might this booking be cancelled?"
-        )
-
+        st.header("Why might this booking be cancelled?")
     else:
+        st.header("Why is this booking likely to go ahead?")
 
-        st.header(
-            "Why is this booking likely to go ahead?"
+    with st.spinner("Working out the main reasons..."):
+        lime_result = explain_with_lime(result["input_df"])
+        shap_result = explain_with_shap(result["input_df"])
+        agreement = compare_lime_shap(lime_result, shap_result)
+        story = build_story(shap_result, agreement, result["input_df"])
+
+    # ================= PART 1: FOR HOTEL STAFF =================
+    st.markdown(story["headline"])
+
+    col_up, col_down = st.columns(2)
+    with col_up:
+        st.markdown("**🔺 Making cancellation more likely**")
+        if story["raising"]:
+            for text, pts in story["raising"]:
+                st.write(f"• {text}  (+{pts:.0f} pts)")
+        else:
+            st.write("• No detail noticeably raises the risk.")
+    with col_down:
+        st.markdown("**🔻 Making cancellation less likely**")
+        if story["lowering"]:
+            for text, pts in story["lowering"]:
+                st.write(f"• {text}  ({pts:.0f} pts)")
+        else:
+            st.write("• No detail noticeably lowers the risk.")
+
+    st.pyplot(story_chart(shap_result, result["input_df"]))
+    st.markdown(f"**How sure is this explanation?** {story['confidence']}")
+    st.caption("“pts” = percentage points of cancellation risk, compared with a typical booking. "
+               "These reasons show what the model relies on, not what causes guests to cancel.")
+
+    # ================= PART 2: FOR REVIEWERS =================
+    st.subheader("Technical details")
+
+    with st.expander("LIME explanation"):
+        st.pyplot(lime_figure(lime_result))
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Model prediction f(x)", f"{lime_result['black_box_probability']:.3f}")
+        c2.metric("LIME surrogate g(x)", f"{lime_result['surrogate_probability']:.3f}")
+        c3.metric("Local weighted fidelity R²", f"{lime_result['local_weighted_r2']:.2f}")
+        st.markdown(
+            "- **f(x)**: the model's predicted probability of cancellation.\n"
+            "- **g(x)**: the prediction of LIME's local linear model for the same booking.\n"
+            f"- **R²**: how well that linear model imitates the model near this booking "
+            f"(here *{lime_result['fidelity_band']}*; course guide: >0.9 excellent, "
+            "0.7–0.9 good, 0.5–0.7 moderate, ≤0.5 poor)."
         )
 
-    st.info(
-        "Detailed reasons for this prediction "
-        "will be available soon."
-    )
+    with st.expander("SHAP explanation"):
+        st.pyplot(shap_figure(shap_result, result["input_df"]))
+        s1, s2, s3, s4 = st.columns(4)
+        s1.metric("Baseline E[f(X)]", f"{shap_result['expected_value']:.3f}")
+        s2.metric("Reconstructed output", f"{shap_result['reconstructed_probability']:.3f}")
+        s3.metric("Model prediction f(x)", f"{shap_result['model_probability']:.3f}")
+        s4.metric("Absolute reconstruction error", f"{shap_result['absolute_reconstruction_error']:.1e}")
+        st.markdown(
+            f"- **Output scale:** {shap_result['output_scale']}.\n"
+            "- **Baseline**: average predicted probability over 20 reference bookings.\n"
+            "- Baseline + all SHAP values = **reconstructed output** (should equal f(x))."
+        )
 
-    # LIME and SHAP integration will be added here.
-
-
+    with st.expander("Do LIME and SHAP agree?"):
+        a1, a2 = st.columns(2)
+        a1.metric("Top-3 feature agreement", f"{agreement['top3_agreement']:.2f}",
+                  help="Features in both top-3 lists ÷ 3")
+        a2.metric("Directional agreement",
+                  "not defined (no shared feature)" if agreement["directional_agreement"] is None
+                  else f"{agreement['directional_agreement']:.2f}",
+                  help="Share of shared top-3 features pushing in the same direction")
+        st.table(pd.DataFrame({"LIME top-3": agreement["lime_top3"],
+                               "SHAP top-3": agreement["shap_top3"]}, index=[1, 2, 3]))
+        st.caption("LIME asks “what if this detail were different?”, SHAP asks “how does this "
+                   "booking differ from a typical one?”, so they can rank details differently.")
 
 # ==================================================
 # 10. DISPLAY SAVED SESSION RESULT
