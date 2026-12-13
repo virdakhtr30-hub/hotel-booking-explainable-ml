@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pycountry
 import pandas as pd
@@ -844,7 +843,7 @@ def display_explanations(result):
 
     from lime_explainer import explain_with_lime, lime_figure
     from shap_explainer import explain_with_shap, shap_figure, compare_lime_shap
-    from plain_explanation import build_story, story_chart
+    from plain_explanation import build_story, staff_view_html
 
     st.divider()
 
@@ -860,28 +859,7 @@ def display_explanations(result):
         story = build_story(shap_result, agreement, result["input_df"])
 
     # ================= PART 1: FOR HOTEL STAFF =================
-    st.markdown(story["headline"])
-
-    col_up, col_down = st.columns(2)
-    with col_up:
-        st.markdown("**🔺 Making cancellation more likely**")
-        if story["raising"]:
-            for text, pts in story["raising"]:
-                st.write(f"• {text}  (+{pts:.0f} pts)")
-        else:
-            st.write("• No detail noticeably raises the risk.")
-    with col_down:
-        st.markdown("**🔻 Making cancellation less likely**")
-        if story["lowering"]:
-            for text, pts in story["lowering"]:
-                st.write(f"• {text}  ({pts:.0f} pts)")
-        else:
-            st.write("• No detail noticeably lowers the risk.")
-
-    st.pyplot(story_chart(shap_result, result["input_df"]))
-    st.markdown(f"**How sure is this explanation?** {story['confidence']}")
-    st.caption("“pts” = percentage points of cancellation risk, compared with a typical booking. "
-               "These reasons show what the model relies on, not what causes guests to cancel.")
+    st.html(staff_view_html(story))
 
     # ================= PART 2: FOR REVIEWERS =================
     st.subheader("Technical details")
