@@ -506,7 +506,7 @@ with st.form("booking_form", clear_on_submit=False):
         previous_cancellations = st.number_input(
             "Previous cancelled bookings",
             min_value=0,
-            value=0,
+            value=1,
             step=1,
             help=(
                 "Number of previous bookings cancelled "
